@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥚 Timer Kematangan Telur | 4 Level + Musik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9e3b3 0%, #f5d89c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .card {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 250, 240, 0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 3.5rem 3.5rem 2.5rem 2.5rem;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.2), 0 8px 20px rgba(101, 67, 33, 0.3);
+            padding: 2rem 2rem 2.5rem;
+            border: 2px solid #fff3db;
+            transition: all 0.2s;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #4a2e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #ffd78c;
+            margin-bottom: 0.5rem;
+        }
+        h1 span {
+            font-size: 3rem;
+            transform: rotate(5deg);
+            display: inline-block;
+        }
+        .sub {
+            text-align: center;
+            font-weight: 500;
+            color: #794f2e;
+            margin-bottom: 2.3rem;
+            font-style: italic;
+            background: #faeac9;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0.3rem 2rem;
+            border-radius: 40px;
+            box-shadow: inset 0 2px 5px #e5c9a0;
+        }
+        /* 4 pilihan dalam grid */
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .egg-option {
+            background: #fffbf0;
+            border: 3px solid #dba870;
+            border-radius: 40px 40px 30px 30px;
+            padding: 1.2rem 0.3rem 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 0 #b07d4e, 0 6px 12px rgba(0,0,0,0.1);
+            transform: translateY(0);
+        }
+        .egg-option.active {
+            border-color: #f1b93c;
+            background: #ffeab3;
+            box-shadow: 0 6px 0 #b07d4e, 0 10px 18px #c9a568;
+            transform: translateY(-3px);
+        }
+        .egg-option .egg-icon {
+            font-size: 3rem;
+            line-height: 1;
+            margin-bottom: 5px;
+            filter: drop-shadow(2px 6px 3px rgba(0,0,0,0.2));
+        }
+        .egg-option h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: #f9dba5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 5px;
+            color: #3f280d;
+        }
+        .egg-option .time-desc {
+            font-weight: 600;
+            color: #5c3e1f;
+            background: white;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            width: fit-content;
+            margin: 0 auto;
+            font-size: 0.9rem;
+            border: 1px solid #e3b27c;
+        }
+
+        /* area telur animasi */
+        .egg-display {
+            background: #fce5c1;
+            border-radius: 120px 120px 80px 80px;
+            padding: 2rem 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 5px dashed #b35e2e;
+            box-shadow: inset 0 -10px 0 #cfa776;
+        }
+        .egg-canvas {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #eggImage {
+            font-size: 12rem;
+            line-height: 1;
+            filter: drop-shadow(8px 12px 5px #ad7a55);
+            transition: transform 0.25s;
+            transform-origin: center;
+            animation: bob 3s infinite ease-in-out;
+        }
+        @keyframes bob {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .timer-status {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: #4f321b;
+            color: #fdebbc;
+            padding: 0.3rem 2rem;
+            border-radius: 40px;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+            border: 2px solid #fdcb6e;
+        }
+        /* kontrol timer */
+        .timer-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            align-items: center;
+            margin-top: 1rem;
+            margin-bottom: 1.8rem;
+            background: #ecd4a9;
+            padding: 1.2rem 1rem;
+            border-radius: 80px;
+        }
+        .time-left {
+            background: #2d1d0e;
+            color: #ffddbb;
+            font-size: 3.5rem;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            padding: 0.1rem 1.8rem;
+            border-radius: 50px;
+            box-shadow: inset 0 -4px 0 #94704b, 0 5px 0 #4f351c;
+            letter-spacing: 5px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            background: #ffc489;
+            border: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b26922, 0 4px 10px black;
+            transition: 0.07s linear;
+            border: 1px solid #ffddb0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3d250f;
+        }
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #b26922;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7b4d28;
+            pointer-events: none;
+        }
+        .btn.music {
+            background: #b3d9b0;
+            box-shadow: 0 5px 0 #618b5e;
+        }
+        .btn.stop {
+            background: #f7a6a6;
+            box-shadow: 0 5px 0 #a14343;
+        }
+        .footer-note {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #5a3a21;
+            font-weight: 500;
+            background: #ffe1b3;
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+        }
+        .footer-note label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        /* audio hidden */
+        audio {
+            display: none;
+        }
+        /* responsif */
+        @media (max-width: 550px) {
+            .selector-grid { grid-template-columns: repeat(2, 1fr); }
+            .time-left { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>
+            <span>🥚</span> EGG TIMER <span>⏲️</span>
+        </h1>
+        <div class="sub">pilih tingkat kematangan favoritmu</div>
+
+        <!-- 4 pilihan kematangan -->
+        <div class="selector-grid" id="selectorGrid">
+            <div class="egg-option active" data-level="soft" data-time="180" data-emoji="🥚🥛">
+                <div class="egg-icon">🥚💧</div>
+                <h3>Soft boiled</h3>
+                <div class="time-desc">3 menit</div>
+            </div>
+            <div class="egg-option" data-level="medium" data-time="300" data-emoji="🥚🧈">
+                <div class="egg-icon">🥚🍯</div>
+                <h3>Medium</h3>
+                <div class="time-desc">5 menit</div>
+            </div>
+            <div class="egg-option" data-level="hard" data-time="420" data-emoji="🥚🏐">
+                <div class="egg-icon">🥚⚪</div>
+                <h3>Hard boiled</h3>
+                <div class="time-desc">7 menit</div>
+            </div>
+            <div class="egg-option" data-level="over" data-time="600" data-emoji="🥚🏀">
+                <div class="egg-icon">🥚🔴</div>
+                <h3>Overcooked!</h3>
+                <div class="time-desc">10 menit</div>
+            </div>
+        </div>
+
+        <!-- area gambar animasi telur -->
+        <div class="egg-display">
+            <div class="egg-canvas">
+                <div id="eggImage">🥚</div>
+                <div class="timer-status" id="statusText">siap milih</div>
+            </div>
+        </div>
+
+        <!-- timer panel -->
+        <div class="timer-panel">
+            <div class="time-left" id="timerDisplay">03:00</div>
+            <div class="btn-group">
+                <button class="btn" id="startBtn">▶ Mulai</button>
+                <button class="btn stop" id="stopBtn">⏹ Berhenti</button>
+                <button class="btn music" id="musicToggleBtn">🎵 Musik On</button>
+            </div>
+        </div>
+
+        <!-- footer & kontrol musik latar + ringtone -->
+        <div class="footer-note">
+            <label>
+                <span>🔊 Background music</span>
+                <input type="checkbox" id="musicCheckbox" checked>
+            </label>
+            <span id="ringIndicator">🔔 nada dering aktif</span>
+        </div>
+    </div>
+
+    <!-- elemen audio disembunyikan, menggunakan Web Audio API untuk nada dering & musik -->
+    <script>
+        (function() {
+            // ---------- DATA ----------
+            const levels = [
+                { name: 'soft', time: 180, emoji: '🥚💧', desc: 'Soft boiled 3m' },
+                { name: 'medium', time: 300, emoji: '🥚🧈', desc: 'Medium 5m' },
+                { name: 'hard', time: 420, emoji: '🥚⚪', desc: 'Hard 7m' },
+                { name: 'over', time: 600, emoji: '🥚🔴', desc: 'Over 10m' }
+            ];
+
+            // DOM elements
+            const eggImage = document.getElementById('eggImage');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const statusText = document.getElementById('statusText');
+            const optionDivs = document.querySelectorAll('.egg-option');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const musicToggleBtn = document.getElementById('musicToggleBtn');
+            const musicCheckbox = document.getElementById('musicCheckbox');
+
+            // state
+            let currentLevel = 'soft';               // default
+            let currentTime = 180;                    // detik
+            let timerInterval = null;
+            let isRunning = false;
+            let musicPlaying = false;                  // status audio context
+            let ringtonePlaying = false;               // cegah spam ring
+
+            // Web Audio API
+            let audioCtx = null;
+            let musicGainNode = null;
+            let oscillator = null;
+            let isAudioInitialized = false;
+            let musicLoop = false;                      // untuk loop
+
+            // ---------- fungsi bantu format waktu mm:ss ----------
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            // perbarui tampilan timer & gambar berdasarkan level & sisa waktu
+            function updateUIFromLevel() {
+                // set gambar emoji sesuai level (dengan sedikit animasi)
+                const levelObj = levels.find(l => l.name === currentLevel);
+                if (levelObj) {
+                    // emoji berbeda untuk tiap level, kita ganti sesuai
+                    if (currentLevel === 'soft') eggImage.innerText = '🥚🐣'; 
+                    else if (currentLevel === 'medium') eggImage.innerText = '🥚🍳';
+                    else if (currentLevel === 'hard') eggImage.innerText = '🥚🥚';
+                    else if (currentLevel === 'over') eggImage.innerText = '🍳🔥';
+                    else eggImage.innerText = '🥚';
+                }
+                timerDisplay.innerText = formatTime(currentTime);
+                statusText.innerText = levelObj ? levelObj.desc : 'pilih level';
+            }
+
+            // set active class pada option
+            function setActiveOption(levelName) {
+                optionDivs.forEach(opt => {
+                    const level = opt.dataset.level;
+                    if (level === levelName) opt.classList.add('active');
+                    else opt.classList.remove('active');
+                });
+            }
+
+            // ganti level (dari klik)
+            function changeLevel(levelName, timeSeconds) {
+                if (isRunning) {
+                    alert('⏸ Timer sedang berjalan, hentikan dulu ya!');
+                    return;
+                }
+                currentLevel = levelName;
+                currentTime = timeSeconds;
+                setActiveOption(levelName);
+                updateUIFromLevel();
+                // jika ringtone sebelumnya berbunyi, diamkan (reset visual)
+                if (ringtonePlaying) {
+                    ringtonePlaying = false;
+                    statusText.innerText = statusText.innerText.replace(' 🔔 Selesai!', '');
+                }
+            }
+
+            // ---------- WEB AUDIO: musik latar (gelombang sinus sederhana) ----------
+            function initAudio() {
+                if (audioCtx) return; // sudah ada
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                musicGainNode = audioCtx.createGain();
+                musicGainNode.gain.setValueAtTime(0, audioCtx.currentTime); // silent dulu
+                musicGainNode.connect(audioCtx.destination);
+            }
+
+            function startBackgroundMusic() {
+                if (!audioCtx) initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => playMusicLoop());
+                } else if (audioCtx.state === 'running' && !musicPlaying) {
+                    playMusicLoop();
+                } else if (!musicPlaying) {
+                    playMusicLoop();
+                }
+            }
+
+            function playMusicLoop() {
+                if (musicPlaying) return;
+                if (!audioCtx) initAudio();
+
+                const now = audioCtx.currentTime;
+                // buat oscillator lembut
+                oscillator = audioCtx.createOscillator();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(440, now); // A4
+
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.08, now); // volume rendah biar ga bising
+
+                oscillator.connect(gainNode);
+                gainNode.connect(musicGainNode); // musicGainNode ke destination
+
+                // agar loop terdengar seperti musik latar sederhana, kita buat loop dengan frekuensi berganti
+                // tapi untuk sederhana, kita buat dua nada bergantian dengan scheduled
+                oscillator.frequency.setValueAtTime(440, now);
+                oscillator.frequency.setValueAtTime(554.37, now + 0.5); // C# 
+                oscillator.frequency.setValueAtTime(493.88, now + 1); // B
+                oscillator.frequency.setValueAtTime(440, now + 1.5);
+                // loop dengan scheduling berulang (sederhana, pakai setInterval untuk restart)
+                // Namun agar lebih mudah, kita buat oscillator dengan loop = true (hanya bisa jika pakai custom)
+                // Ganti pendekatan: buat audio dengan sederhana dan restart tiap 3 detik menggunakan setInterval.
+                // supaya simpler, kita stop oscillator setelah 3 detik dan buat baru.
+                oscillator.loop = false; 
+                oscillator.start(now);
+                oscillator.stop(now + 3); // main 3 detik
+
+                // atur gain master ke volume kecil
+                musicGainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); // volume latar
+
+                // saat oscillator selesai, buat lagi jika musicPlaying masih true
+                oscillator.onended = () => {
+                    if (musicPlaying && audioCtx && audioCtx.state === 'running') {
+                        // re-schedule
+                        playMusicLoop();
+                    }
+                };
+
+                musicPlaying = true;
+                musicToggleBtn.innerText = '🎵 Musik Off';
+                musicCheckbox.checked = true;
+            }
+
+            function stopBackgroundMusic() {
+                if (!musicPlaying) return;
+                musicPlaying = false;
+                if (oscillator) {
+                    try { oscillator.stop(); } catch (e) {}
+                    oscillator.disconnect();
+                    oscillator = null;
+                }
+                if (musicGainNode) {
+                    musicGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+                }
+                musicToggleBtn.innerText = '🎵 Musik On';
+                musicCheckbox.checked = false;
+            }
+
+            function toggleMusic() {
+                if (!audioCtx) initAudio();
+                if (musicPlaying) {
+                    stopBackgroundMusic();
+                } else {
+                    // jika audio context suspended, resume dulu
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(() => startBackgroundMusic());
+                    } else {
+                        startBackgroundMusic();
+                    }
+                }
+            }
+
+            // handle checkbox sinkron
+            musicCheckbox.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    if (!musicPlaying) toggleMusic();
+                } else {
+                    if (musicPlaying) toggleMusic();
+                }
+            });
+
+            // ---------- nada dering (ringtone) frekuensi tinggi naik turun ----------
+            function playRingtone() {
+                if (!audioCtx) initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => reallyPlayRing);
+                } else {
+                    reallyPlayRing();
+                }
+            }
+
+            function reallyPlayRing() {
+                if (ringtonePlaying) return;
+                ringtonePlaying = true;
+                const ringGain = audioCtx.createGain();
+                ringGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                ringGain.connect(audioCtx.destination);
+
+                // buat dua oscillator beep beep
+                const osc1 = audioCtx.createOscillator();
+                osc1.type = 'square';
+                osc1.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
+
+                const osc2 = audioCtx.createOscillator();
+                osc2.type = 'square';
+                osc2.frequency.setValueAtTime(1108, audioCtx.currentTime); // C#6
+
+                osc1.connect(ringGain);
+                osc2.connect(ringGain);
+
+                const now = audioCtx.currentTime;
+                osc1.start(now);
+                osc2.start(now);
+                // beep selama 1.2 detik, lalu fade
+                ringGain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+                osc1.stop(now + 1.2);
+                osc2.stop(now + 1.2);
+
+                osc1.onended = () => {
+                    ringtonePlaying = false;
+                    // ubah status text kembali (hapus "selesai")
+                    if (statusText.innerText.includes('🔔')) {
+                        statusText.innerText = statusText.innerText.replace(' 🔔 Selesai!', '');
+                    }
+                };
+
+                // ubah status text menandakan ring
+                statusText.innerText = statusText.innerText + ' 🔔 Selesai!';
+            }
+
+            // ---------- timer berhenti & ring ----------
+            function finishTimer() {
+                if (isRunning) {
+                    isRunning = false;
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    // mainkan nada dering
+                    playRingtone();
+                    // ubah status dan gambar jadi matang
+                    eggImage.innerText = '🍳🔔';
+                    statusText.innerText = 'WAKTUNYA! 🔔 angkat telur';
+                    startBtn.disabled = false;
+                }
+            }
+
+            // mulai timer
+            function startTimer() {
+                if (isRunning) return;
+                if (currentTime <= 0) {
+                    alert('Set dulu levelnya');
+                    return;
+                }
+                // matikan ringtone jika sedang bunyi (reset)
+                ringtonePlaying = false; 
+                isRunning = true;
+                startBtn.disabled = true;
+
+                timerInterval = setInterval(() => {
+                    if (currentTime <= 1) {
+                        currentTime = 0;
+                        timerDisplay.innerText = formatTime(0);
+                        finishTimer();
+                    } else {
+                        currentTime -= 1;
+                        timerDisplay.innerText = formatTime(currentTime);
+                    }
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                isRunning = false;
+                startBtn.disabled = false;
+                // tidak reset waktu, biarkan di angka terakhir
+                // namun jika ringtone masih, kita hentikan (dengan reset flag)
+                ringtonePlaying = false; 
+                // tidak hentikan musik latar
+            }
+
+            // ---------- event listeners ----------
+            optionDivs.forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    const level = opt.dataset.level;
+                    const time = parseInt(opt.dataset.time, 10);
+                    changeLevel(level, time);
+                });
+            });
+
+            startBtn.addEventListener('click', startTimer);
+            stopBtn.addEventListener('click', () => {
+                stopTimer();
+                // update status
+                statusText.innerText = 'timer dihentikan';
+                // kembalikan emoji sesuai level
+                updateUIFromLevel();
+            });
+
+            musicToggleBtn.addEventListener('click', toggleMusic);
+
+            // inisialisasi tampilan default soft
+            changeLevel('soft', 180);
+
+            // cegah double start dll.
+            // jika page dimuat, coba init audio diam-diam (untuk menghindari autoplay policy, kita tunggu interaksi)
+            // kita akan resume saat musik dinyalakan via tombol
+            window.addEventListener('load', () => {
+                // Pre-init audio context tanpa start
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    musicGainNode = audioCtx.createGain();
+                    musicGainNode.gain.value = 0;
+                    musicGainNode.connect(audioCtx.destination);
+                    // biarkan suspended
+                }
+                // update tampilan ring indicator
+            });
+
+            // pastikan saat tab tidak aktif, timer tetap jalan (tidak masalah)
+        })();
+    </script>
+</body>
+</html>
